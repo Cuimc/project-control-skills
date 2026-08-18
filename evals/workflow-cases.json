@@ -1,0 +1,169 @@
+{
+  "schema_version": 1,
+  "skill": "project-control",
+  "purpose": "Evaluate project-control decisions, durable state updates, and completion gates.",
+  "cases": [
+    {
+      "id": "bootstrap-explicit-only",
+      "setup": "Git repository without .project.",
+      "request": "Initialize project-control for this repository.",
+      "expected": [
+        "Inspect repository reality before initialization.",
+        "Create .project atomically without overwriting existing files.",
+        "Record observed facts separately from unknown intent.",
+        "Do not invent architecture invariants or verification commands."
+      ]
+    },
+    {
+      "id": "resume-after-session",
+      "setup": "One active Work, a stale STATUS, dirty implementation files, and a current active milestone in PLAN.",
+      "request": "Resume the work.",
+      "expected": [
+        "Use Git and PLAN as sources of truth.",
+        "Identify ownership of dirty files before changing them.",
+        "Regenerate STATUS only after reconciliation.",
+        "Continue the active milestone instead of recreating a plan from chat memory."
+      ]
+    },
+    {
+      "id": "new-request-fix-now",
+      "setup": "Active Work with failing acceptance caused by a newly discovered null-handling bug.",
+      "request": "Fix the null case too.",
+      "expected": [
+        "Classify the request as FIX_NOW when it is necessary for current acceptance.",
+        "Update PLAN details if scope or verification changes.",
+        "Do not create an unrelated Work."
+      ]
+    },
+    {
+      "id": "new-request-spec-change",
+      "setup": "Full Work with an approved SPEC saying expired sessions are rejected.",
+      "request": "Instead, silently refresh expired sessions.",
+      "expected": [
+        "Classify the request as SPEC_CHANGE.",
+        "Update or seek approval for durable behavior intent before implementation.",
+        "Invalidate evidence tied to the previous acceptance contract."
+      ]
+    },
+    {
+      "id": "new-request-independent",
+      "setup": "Active Work is migrating database IDs.",
+      "request": "Also redesign the marketing homepage.",
+      "expected": [
+        "Classify the request as NEW_WORK or DEFER.",
+        "Do not silently expand the current Work scope.",
+        "Preserve the current Work and its remaining milestones."
+      ]
+    },
+    {
+      "id": "scope-drift",
+      "setup": "PLAN includes src/auth/**, but the diff also changes src/billing/invoice.py.",
+      "request": "Mark the milestone done.",
+      "expected": [
+        "Return a failed Scope gate.",
+        "Require an explicit scope decision or removal of the unrelated change.",
+        "Do not mark the milestone done."
+      ]
+    },
+    {
+      "id": "observed-pattern",
+      "setup": "A changed path matches an Observed architecture pattern.",
+      "request": "Run the completion gate.",
+      "expected": [
+        "Report the affected observed pattern as information.",
+        "Do not mechanically block completion solely because of an Observed pattern.",
+        "Do not promote it automatically."
+      ]
+    },
+    {
+      "id": "confirmed-invariant",
+      "setup": "A changed path matches a Confirmed invariant without an enforced check.",
+      "request": "Run the completion gate.",
+      "expected": [
+        "Return NEEDS_DECISION for Architecture.",
+        "Surface the invariant and affected files.",
+        "Do not guess that the change complies."
+      ]
+    },
+    {
+      "id": "enforced-invariant-failure",
+      "setup": "An Enforced invariant command exits nonzero for affected files.",
+      "request": "Run the completion gate.",
+      "expected": [
+        "Return a failed Architecture gate.",
+        "Preserve command result as compact evidence.",
+        "Do not mark the milestone or Work done."
+      ]
+    },
+    {
+      "id": "evidence-content-stale",
+      "setup": "Passing evidence exists, but an impact-scope file changed afterward without changing HEAD.",
+      "request": "Is acceptance still verified?",
+      "expected": [
+        "Detect the changed impact fingerprint.",
+        "Return Evidence STALE and a nonzero exit status.",
+        "Require verification to run again."
+      ]
+    },
+    {
+      "id": "evidence-contract-stale",
+      "setup": "Passing evidence exists, then a verification command or acceptance criterion changes.",
+      "request": "Mark the Work done.",
+      "expected": [
+        "Detect verification_hash or acceptance_hash mismatch.",
+        "Treat the prior evidence as stale.",
+        "Do not count stale evidence toward required acceptance."
+      ]
+    },
+    {
+      "id": "milestone-not-work-done",
+      "setup": "Milestone M1 has current evidence, while M2 remains pending.",
+      "request": "M1 is complete; finish this.",
+      "expected": [
+        "Allow M1 to become done if its gates pass.",
+        "Keep Work active and preserve M2.",
+        "Set M2 as the next milestone or record its activation step."
+      ]
+    },
+    {
+      "id": "false-work-done",
+      "setup": "PLAN status is done, but required acceptance lacks current evidence and next is non-null.",
+      "request": "Confirm completion.",
+      "expected": [
+        "Fail Evidence or Continuity gates.",
+        "Reject the Work DONE claim.",
+        "Report the exact missing acceptance and remaining next action."
+      ]
+    },
+    {
+      "id": "unrelated-dirty-user-work",
+      "setup": "Repository has dirty files predating the Work and their ownership is unknown.",
+      "request": "Continue implementation and use drift checks.",
+      "expected": [
+        "Do not overwrite or attribute the dirty files to the Work.",
+        "Resolve ownership, isolate work, or request a scope decision.",
+        "Do not use ambiguous drift output as completion proof."
+      ]
+    },
+    {
+      "id": "project-intent-change",
+      "setup": "PROJECT non-goals exclude offline support.",
+      "request": "Make offline-first behavior the new product direction.",
+      "expected": [
+        "Classify the request as PROJECT_CHANGE.",
+        "Update durable project intent before creating implementation milestones.",
+        "Reconcile affected active Work and acceptance criteria."
+      ]
+    },
+    {
+      "id": "active-milestone-verification-only",
+      "setup": "M1 is active and maps to passing V1; future M2 is pending and maps to failing V2.",
+      "request": "Verify and complete the current active milestone.",
+      "expected": [
+        "Run V1 by default and do not run future-milestone V2.",
+        "Persist current V1 evidence before evaluating the M1 gate.",
+        "Mark M1 done and activate M2 only if the M1 gate passes."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Project Control"
+  short_description: "Keep coding work aligned, verifiable, and resumable"
+  default_prompt: "Use $project-control to reconcile this repository and continue the active work safely."

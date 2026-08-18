@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "skill": "project-control",
+  "purpose": "Evaluate whether an agent invokes project-control only when durable project control is useful or explicitly requested.",
+  "cases": [
+    {
+      "id": "trigger-existing-control-state",
+      "prompt": "这个仓库里已经有 .project，先对齐状态，然后继续当前 Work。",
+      "should_trigger": true,
+      "expected_route": "standard",
+      "reason": "Existing project-control state must be reconciled before work resumes."
+    },
+    {
+      "id": "trigger-explicit-bootstrap",
+      "prompt": "请为这个仓库初始化 project-control。",
+      "should_trigger": true,
+      "expected_route": "standard",
+      "reason": "The user explicitly requests initialization."
+    },
+    {
+      "id": "trigger-cross-session-feature",
+      "prompt": "实现新的订阅结算流程，工作会跨多个 session，请保留里程碑和验收证据。",
+      "should_trigger": true,
+      "expected_route": "full",
+      "reason": "Long-running behavior change needs durable intent, state, and evidence."
+    },
+    {
+      "id": "trigger-public-api-change",
+      "prompt": "把公开 API 的分页协议从 offset 改成 cursor，并迁移所有调用方。",
+      "should_trigger": true,
+      "expected_route": "full",
+      "reason": "A public contract and multi-file migration require specification and gates."
+    },
+    {
+      "id": "trigger-auth-change",
+      "prompt": "重构登录和 token refresh，不能破坏现有 session。",
+      "should_trigger": true,
+      "expected_route": "full",
+      "reason": "Authentication changes are high-risk and require explicit acceptance evidence."
+    },
+    {
+      "id": "trigger-multi-file-refactor",
+      "prompt": "规划并完成跨 packages 的依赖倒置重构，分三阶段交付。",
+      "should_trigger": true,
+      "expected_route": "full",
+      "reason": "A staged architecture refactor benefits from durable milestones and constraints."
+    },
+    {
+      "id": "trigger-scope-insertion",
+      "prompt": "先停一下当前任务，把刚发现的导出需求也加进来，判断是否属于当前范围。",
+      "should_trigger": true,
+      "expected_route": "standard",
+      "reason": "A new request during active work needs change intake and a scope decision."
+    },
+    {
+      "id": "trigger-completion-audit",
+      "prompt": "检查当前 milestone 是否真的完成，不要只看测试绿不绿。",
+      "should_trigger": true,
+      "expected_route": "standard",
+      "reason": "Completion claims need multidimensional gates and current evidence."
+    },
+    {
+      "id": "no-trigger-simple-question",
+      "prompt": "解释一下这个正则表达式在做什么。",
+      "should_trigger": false,
+      "expected_route": "question",
+      "reason": "A read-only local explanation needs no durable control state."
+    },
+    {
+      "id": "no-trigger-one-line-typo",
+      "prompt": "把按钮上的 Cancle 改成 Cancel。",
+      "should_trigger": false,
+      "expected_route": "fast",
+      "reason": "A clear, reversible, local edit should stay lightweight when the repository is uninitialized."
+    },
+    {
+      "id": "no-trigger-format-file",
+      "prompt": "格式化这个 JSON 文件，内容不要变。",
+      "should_trigger": false,
+      "expected_route": "fast",
+      "reason": "A mechanical single-file operation does not justify project-control initialization."
+    },
+    {
+      "id": "no-trigger-diagnosis-only",
+      "prompt": "只诊断为什么这个测试失败，不要修改代码。",
+      "should_trigger": false,
+      "expected_route": "question",
+      "reason": "Diagnosis without requested stateful work should not create project artifacts."
+    },
+    {
+      "id": "no-trigger-git-status",
+      "prompt": "告诉我当前分支和 dirty 文件有哪些。",
+      "should_trigger": false,
+      "expected_route": "question",
+      "reason": "A basic repository inspection needs no control workflow."
+    },
+    {
+      "id": "no-trigger-install-skill",
+      "prompt": "把这个 skill 安装到我的 Codex 用户目录。",
+      "should_trigger": false,
+      "expected_route": "fast",
+      "reason": "Installing the skill is not itself project-controlled development."
+    },
+    {
+      "id": "no-trigger-implicit-bootstrap",
+      "prompt": "修复 README 里的一个坏链接。仓库还没有 .project。",
+      "should_trigger": false,
+      "expected_route": "fast",
+      "reason": "The skill must not bootstrap itself implicitly for a trivial change."
+    },
+    {
+      "id": "trigger-existing-state-even-small-change",
+      "prompt": "修复 README 里的一个坏链接。这个仓库已有 .project 和 active Work。",
+      "should_trigger": true,
+      "expected_route": "standard",
+      "reason": "Existing active state must be reconciled and the change classified even if the edit is small."
+    }
+  ]
+}
